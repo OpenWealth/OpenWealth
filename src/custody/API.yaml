@@ -23,6 +23,10 @@ tags:
     description: Accounts operations.
   - name: customers
     description: Customer operations.
+  - name: event-notification
+    description: Event notification operations.
+  - name: event-subscription
+    description: Event subscription operations.
   - name: limits
     description: Credit limit operations.
   - name: positions
@@ -55,6 +59,12 @@ paths:
     $ref: paths/customers_{customerId}_limits.yaml
   /customers/{customerId}/limits/{limitId}:
     $ref: paths/customers_{customerId}_limits_{limitId}.yaml
+  /event-subscriptions:
+    $ref: paths/event-subscriptions.yaml
+  /event-subscriptions/{eventSubscriptionId}:
+    $ref: paths/event-subscriptions_{eventSubscriptionId}.yaml
+  /event-subscriptions/{eventSubscriptionId}/event-notifications:
+    $ref: paths/event-subscriptions_{eventSubscriptionId}_event-notifications.yaml
 components:
   schemas: {}
   responses: {}
