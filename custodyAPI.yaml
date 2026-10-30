@@ -85,7 +85,7 @@ paths:
         - customers
       summary: Returns a specific customer by id
       description: Returns a specific customer by id accessible for the requesting user.
-      operationId: getCustomersByCustomerId
+      operationId: getCustomerById
       parameters:
         - $ref: '#/components/parameters/path_customerId'
         - $ref: '#/components/parameters/x_correlation_id_in_header'
@@ -206,7 +206,7 @@ paths:
         Returns all positions for a specific customer.
         Paging is done based on the position object,
         i.e. if limit is set to 1, then 1 position will be returned per page.
-      operationId: getCustomerPositionByCustomerId
+      operationId: getCustomerPositionsByCustomerId
       parameters:
         - $ref: '#/components/parameters/path_customerId'
         - $ref: '#/components/parameters/date'
@@ -292,7 +292,7 @@ paths:
         Returns all positions for a specific account.
         Paging is done based on the position object, i.e. if limit is set to 1,
         then 1 position will be returned per page.
-      operationId: getAccountPositionByAccountId
+      operationId: getAccountPositionsByAccountId
       parameters:
         - $ref: '#/components/parameters/path_accountId'
         - $ref: '#/components/parameters/date'
@@ -378,7 +378,7 @@ paths:
         Returns all transactions for a specific customer.
         Paging is done based on the transaction object,
         i.e. if limit is set to 1, then 1 transaction will be returned per page.
-      operationId: getTransactionByCustomerId
+      operationId: getTransactionsByCustomerId
       parameters:
         - $ref: '#/components/parameters/path_customerId'
         - $ref: '#/components/parameters/date'
@@ -422,7 +422,7 @@ paths:
         - transactions
       summary: Returns a transaction by id for a specific customer
       description: Returns a transaction instance by id for a specific customer.
-      operationId: getTransactionByTransactionId
+      operationId: getTransactionById
       parameters:
         - $ref: '#/components/parameters/path_customerId'
         - $ref: '#/components/parameters/path_transactionId'
