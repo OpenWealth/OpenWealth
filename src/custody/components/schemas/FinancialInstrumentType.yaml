@@ -23,5 +23,6 @@ enum:
   - interestRateSwap
   - totalReturnSwap
   - creditDefaultSwap
-  - cryptoAsset
+  - digitalAsset
+  - structuredProduct
   - other
