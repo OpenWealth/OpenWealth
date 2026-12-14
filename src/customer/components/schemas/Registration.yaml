@@ -1,5 +1,5 @@
 type: object
-description: Registration of a legal entity in a public register.
+description: Registration of a legal entity or legal arrangement in a public register.
 required:
   - type
   - number
@@ -9,10 +9,12 @@ properties:
     description: |
       Type of the register.
         * `commercialRegister` - Commercial or companies register (e.g. Swiss UID / commercial register).
+        * `trustRegister` - Register of trusts or similar legal arrangements.
         * `beneficialOwnershipRegister` - Central register of beneficial owners.
         * `other` - Any other register (see `typeOverride`).
     enum:
       - commercialRegister
+      - trustRegister
       - beneficialOwnershipRegister
       - other
     example: commercialRegister

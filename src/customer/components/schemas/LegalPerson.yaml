@@ -1,9 +1,10 @@
 type: object
 description: |
-  A legal entity with legal personality (e.g. a company). The legal person only carries data with official
-  legal character, as recorded in public registers (e.g. commercial register, LEI). Characteristics of the
-  business relationship, such as tax classification or the business activity actually conducted, are described
-  on the `Customer`.
+  A legal entity with legal personality (e.g. company, foundation). The legal person only carries data with
+  official legal character, as recorded in public registers (e.g. commercial register, LEI). Characteristics of
+  the business relationship, such as tax classification, purpose or business activity, are described on the
+  `Customer`. Legal arrangements without legal personality (e.g. trusts) are not legal persons; they are
+  represented by the `Customer` itself.
 allOf:
   - $ref: 'PersonBase.yaml'
 required:
@@ -22,12 +23,14 @@ properties:
         * `company` - Corporation or limited liability company (e.g. AG, GmbH, Ltd, Inc).
         * `partnership` - General or limited partnership.
         * `association` - Association or cooperative.
+        * `foundation` - Foundation (e.g. Stiftung).
         * `establishment` - Establishment (Anstalt) under Liechtenstein law.
         * `other` - Any other type (see `entityTypeOverride`).
     enum:
       - company
       - partnership
       - association
+      - foundation
       - establishment
       - other
     example: company

@@ -7,7 +7,7 @@ The Customer API is part of the OpenWealth APIs and standardises the exchange of
 - **Reviews** — periodic KYC reviews and refreshes of customer data.
 - **Modification of data** — targeted updates to existing customers, persons, mandates, powers of attorney, or correspondence settings.
 
-The current version of the API focuses on natural persons. The data model also covers legal entities, but the use cases for them have not been worked out in detail. Trusts and foundations are not supported in this version.
+The current version of the API focuses on natural persons. The data model also covers legal entities, trusts and foundations (see *Trusts and foundations* below), but the use cases for them have not been worked out in detail.
 
 ## Main entities
 
@@ -15,7 +15,7 @@ The API is organised around seven main RESTful resources:
 
 | Entity | Purpose |
 |---|---|
-| `customer` | The business partner of the bank: the overall customer relationship, whether held by one or more individuals or by a legal entity. |
+| `customer` | The business partner of the bank: the overall customer relationship, whether held by one or more individuals, by a legal entity or by a legal arrangement without legal personality such as a trust. |
 | `person` | A natural (or legal) person involved in one or more customer relationships. |
 | `personToCustomerRelation` | The role a person holds in a customer relationship: their position in the contract with the bank (`contractualRole`, e.g. contracting partner, statutory representative) and/or their beneficial ownership of the assets (`beneficialRole`, e.g. beneficial owner, controlling person). Available under `/customers/{customerId}/person-to-customer-relations` and embedded in the customer's `personToCustomerRelationList`. |
 | `mandate` | A mandate (e.g. discretionary, advisory, execution‑only) held under a customer. |
@@ -46,7 +46,7 @@ Each entry describes one person's role in the customer relationship along two in
   - `statutoryRepresentative` — represents a holder who lacks legal capacity, by law or by decision of an authority (parental authority, guardianship, executorship).
   - `authorisedSignatory` — represents a holder that is a legal entity, through its governing body or a signatory registered in the commercial register.
   - `other`.
-- **`beneficialRole`** — beneficial ownership of the assets, as identified under anti‑money‑laundering due diligence: `beneficialOwner`, `controllingPerson`, `other`. For a `controllingPerson`, `ownershipPercentage` carries the share of capital or votes.
+- **`beneficialRole`** — beneficial ownership of the assets, as identified under anti‑money‑laundering due diligence: `beneficialOwner`, `controllingPerson`, `settlor`, `trustee`, `protector`, `beneficiary`, `other`. For a `controllingPerson`, `ownershipPercentage` carries the share of capital or votes.
 - **`signatoryRight`** — whether the person signs individually or collectively (`individually`, `inTwos`, `inThrees`, `inFours`, `none`, `other`).
 
 The person is given either by `personId` (an existing person at the bank) or as an embedded `person` object (a new person created with the case); see *Embedding vs. referencing* below.
@@ -62,10 +62,34 @@ The model deliberately separates authority that arises from the law from authori
 
 The model separates the **business partner** from the **persons** involved in it:
 
-- The **`Customer`** is the business partner of the bank, also when it has no legal personality (e.g. a group of individuals). It carries the characteristics of the business relationship that are not recorded in a public register: `isDomiciliaryCompany`, `industry`, the `businessActivity` actually conducted, the tax classification (`crsClassification`, `fatcaClassification`, `giin`) and the `wealth` of the business partner.
+- The **`Customer`** is the business partner of the bank, also when it has no legal personality (e.g. a group of individuals or a trust). It carries the characteristics of the business relationship that are not recorded in a public register: `isDomiciliaryCompany`, `industry`, the `businessActivity` actually conducted, the tax classification (`crsClassification`, `fatcaClassification`, `giin`) and the `wealth` of the business partner.
 - A **`LegalPerson`** carries only data with official legal character, as recorded in public registers: registered name, `entityType` and `legalForm`, `businessActivity` as registered, `incorporationDate`, seat (`countryOfDomicile`, `domicileAddress`), `registrationList` and `lei`.
 
 A customer of `type` `legalEntity` links the legal entity as a `LegalPerson` with `contractualRole` `contractingPartner`, its organs with `authorisedSignatory` and its controlling persons with `beneficialRole` `controllingPerson`.
+
+### Trusts and foundations
+
+A **foundation** has legal personality. The customer has `type` `foundation`, and the foundation itself is linked as a `LegalPerson` (`entityType` `foundation`) with `contractualRole` `contractingPartner`. A **trust** has no legal personality and is therefore not a person at all: it is represented by the customer itself (`type` `trust`). The trustee contracts with the bank on its behalf and is linked with `contractualRole` `contractingPartner` and `beneficialRole` `trustee`.
+
+In addition to the attributes every customer has, the customer describes the trust or foundation with:
+
+| Attribute | Meaning |
+|---|---|
+| `establishmentDate`, `governingLaw` | Date of the trust deed and the law that governs it (trusts only; a foundation's incorporation date and seat are on its `LegalPerson`). |
+| `registrationList` | Entries in trust or beneficial‑ownership registers (trusts only; registrations of legal entities are on the `LegalPerson`). |
+| `isRevocable`, `isDiscretionary` | Whether the settlor or founder can revoke the structure, and whether distributions are at the trustee's or board's discretion. |
+| `purpose` | `privateBenefit`, `charitable`, `commercial` or `other`. |
+
+**The parties.** Settlor (or founder), trustee (or foundation board member), protector and beneficiaries are `beneficialRole` values on `PersonToCustomerRelation`. A few attributes cover what due diligence requires for structures:
+
+- `beneficiaryClass` describes beneficiaries who are not individually named (e.g. "all descendants of …"); the entry then has no person.
+- `isFiduciary` marks a nominee settlor or fiduciary founder; the person on whose behalf they act gets their own entry with the same role.
+- `hasPowerToRevoke` and `hasPowerToAppointOrRemove` mark persons who control the structure without being trustee or board member.
+- `validFrom` and `validUntil` record changes of trustees, board members or protectors over time.
+
+A person with several roles (e.g. settlor and beneficiary) has one entry per role. See `components/examples/customers/customer3.json` for a complete discretionary trust.
+
+The trust deed, letter of wishes, foundation by‑laws and distribution rules are not part of the structured contract; they are attached to the case as documents.
 
 ## Structured data contract limitations
 
@@ -225,7 +249,7 @@ For example, `PersonToCustomerRelation` exposes both a `personId` field and a `p
 - The API is **case‑driven**: every lifecycle operation is opened as a case, progressed through a defined workflow, and completed with a structured set of outputs.
 - The main resources — **customer, person, personToCustomerRelation, mandate, powerOfAttorney, correspondence, document** — describe *what* is being managed; the **case** describes *how* and *when* changes are made.
 - Persons are linked to a customer through **personToCustomerRelation** (contractual and/or beneficial role, including statutory representation) and to a mandate through a **powerOfAttorney** (voluntary authority).
-- The **customer** is the business partner and carries the characteristics of the relationship; a **legal person** only carries registered data.
+- The **customer** is the business partner and carries the characteristics of the relationship, including the terms of trusts and foundations; a **legal person** only carries registered data. Settlors, trustees, protectors and beneficiaries are linked through **personToCustomerRelation**.
 - Documents can be attached to the case before submission (and when the bank requests more information), allowing the consumer to ship the operation and its supporting evidence together.
 - The `outputList` gives the consumer a complete picture of what the bank produced from a case.
 - The schemas accept references either as embedded objects or as object ids, giving callers flexibility between full payloads and lightweight references.

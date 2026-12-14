@@ -1,10 +1,10 @@
 type: object
 description: |
   The business partner of the bank: the customer relationship as a whole, whether it is held by one or more
-  individuals or by a legal entity. The persons involved and their roles are linked through
-  `personToCustomerRelationList`. Characteristics of the business partner that are not recorded in a public
-  register (e.g. tax classification, business activity) are described here; registered data of a legal entity
-  is on the `LegalPerson`.
+  individuals, by a legal entity or by a legal arrangement without legal personality (e.g. a trust). The persons
+  involved and their roles are linked through `personToCustomerRelationList`. Characteristics of the business
+  partner that are not recorded in a public register (e.g. purpose, tax classification, trust terms) are
+  described here; registered data of a legal entity is on the `LegalPerson`.
 required:
   - name
   - type
@@ -35,12 +35,17 @@ properties:
       Type of customer relationship.
         * `individual` - A single natural person.
         * `groupOfIndividuals` - Several natural persons, e.g. joint account holders.
-        * `legalEntity` - A legal entity, e.g. a company.
+        * `legalEntity` - A legal entity other than a foundation, e.g. a company.
+        * `foundation` - A foundation; the foundation itself is the contracting partner.
+        * `trust` - A trust or similar legal arrangement without legal personality; the trustee is the
+          contracting partner.
         * `other` - Any other type (see `typeOverride`).
     enum:
       - individual
       - groupOfIndividuals
       - legalEntity
+      - foundation
+      - trust
       - other
     example: individual
   typeOverride:
@@ -78,11 +83,61 @@ properties:
   language:
     description: Preferred language of the customer.
     $ref: Language.yaml
+  establishmentDate:
+    description: |
+      Date on which a legal arrangement was established, e.g. the date of the trust deed. Only used for
+      customers without legal personality (e.g. `trust`); for legal entities see `LegalPerson.incorporationDate`.
+    $ref: '../../../generics/components/schemas/Date.yaml'
+  governingLaw:
+    description: Country whose law governs the legal arrangement, e.g. the law of the trust deed. Only used for `trust`.
+    $ref: Country.yaml
+  registrationList:
+    type: array
+    description: |
+      Registrations of the legal arrangement in public registers, e.g. a trust register or a beneficial
+      ownership register. Only used for customers without legal personality; registrations of legal entities
+      are on the `LegalPerson`.
+    items:
+      $ref: Registration.yaml
+  purpose:
+    type: string
+    description: |
+      Purpose of the business partner. Not used for `individual` and `groupOfIndividuals`.
+        * `privateBenefit` - Benefits specific persons, e.g. a family trust or family foundation.
+        * `charitable` - Serves a charitable or public-benefit purpose.
+        * `commercial` - Conducts a commercial business.
+        * `other` - Any other purpose (see `purposeOverride`).
+    enum:
+      - privateBenefit
+      - charitable
+      - commercial
+      - other
+    example: privateBenefit
+  purposeOverride:
+    type: string
+    description: |
+      Indicates the specific purpose of the business partner.
+      Should only be used when the purpose enum value is 'other'.
+    maxLength: 70
+    example: Employee benefit trust
+  isRevocable:
+    type: boolean
+    description: |
+      Indicates whether the settlor or founder can revoke the trust or foundation.
+      Only used for `trust` and `foundation`.
+    example: false
+  isDiscretionary:
+    type: boolean
+    description: |
+      Indicates whether distributions are at the discretion of the trustee or foundation board, as opposed to
+      fixed entitlements of the beneficiaries. Only used for `trust` and `foundation`.
+    example: true
   isDomiciliaryCompany:
     type: boolean
     description: |
       Indicates whether the business partner is a domiciliary company, i.e. it does not conduct a trading,
-      manufacturing or other commercial business. Not used for `individual` and `groupOfIndividuals`.
+      manufacturing or other commercial business (typically true for trusts and private foundations).
+      Not used for `individual` and `groupOfIndividuals`.
     example: true
   industry:
     type: string
@@ -127,6 +182,7 @@ properties:
         * `registeredDeemedCompliantFfi` - Registered deemed-compliant foreign financial institution.
         * `certifiedDeemedCompliantFfi` - Certified deemed-compliant foreign financial institution.
         * `ownerDocumentedFfi` - Owner-documented foreign financial institution.
+        * `trusteeDocumentedTrust` - Trustee-documented trust.
         * `nonParticipatingFfi` - Non-participating foreign financial institution.
         * `exemptBeneficialOwner` - Exempt beneficial owner.
         * `activeNffe` - Active non-financial foreign entity.
@@ -137,6 +193,7 @@ properties:
       - registeredDeemedCompliantFfi
       - certifiedDeemedCompliantFfi
       - ownerDocumentedFfi
+      - trusteeDocumentedTrust
       - nonParticipatingFfi
       - exemptBeneficialOwner
       - activeNffe
@@ -158,7 +215,7 @@ properties:
     example: 98Q96B.00000.LE.250
   wealth:
     description: |
-      Total assets of the business partner and their origin, e.g. the assets of a legal entity.
+      Total assets of the business partner and their origin, e.g. the assets of a trust or foundation.
       For individuals, wealth is given on the natural persons.
     $ref: Wealth.yaml
   personToCustomerRelationList:
