@@ -4,6 +4,13 @@ description: |
   their beneficial ownership of the assets. At least one of `contractualRole` and `beneficialRole` must be
   provided. Voluntary authority (power of attorney) is not a relation to the customer; it is granted on the
   mandate.
+
+  A person who holds several beneficial roles (e.g. settlor and beneficiary of a revocable trust) has one entry
+  per beneficial role, so that the attributes of each role (e.g. `isFiduciary`, validity) can be given separately.
+
+  A trust is represented by the customer itself (`Customer.type` `trust`); the trustee is linked with
+  `contractualRole` `contractingPartner` and `beneficialRole` `trustee`. A foundation has legal personality and
+  is linked as a legal person with `contractualRole` `contractingPartner`.
 anyOf:
   - required:
       - contractualRole
@@ -61,10 +68,19 @@ properties:
       Beneficial ownership of the assets, as identified under anti-money-laundering due diligence.
         * `beneficialOwner` - Natural person economically entitled to the assets.
         * `controllingPerson` - Controls an operating legal entity (25% or more of capital or votes, or otherwise).
+        * `settlor` - Settlor of a trust or founder of a foundation.
+        * `trustee` - Trustee of a trust or member of the foundation board.
+        * `protector` - Protector of a trust or foundation.
+        * `beneficiary` - Beneficiary of a trust or foundation. If the beneficiaries are not individually
+          named, describe the class in `beneficiaryClass` and omit the person.
         * `other` - Any other beneficial role.
     enum:
       - beneficialOwner
       - controllingPerson
+      - settlor
+      - trustee
+      - protector
+      - beneficiary
       - other
     example: beneficialOwner
   beneficialRoleOverride:
@@ -73,13 +89,35 @@ properties:
       Indicates the specific beneficial role of the person.
       Should only be used when the beneficialRole enum value is 'other'.
     maxLength: 70
-    example: Holder of a usufruct
+    example: Enforcer of a trust
   ownershipPercentage:
     type: number
     description: Share of capital or votes held by the person in percent. Only used for `controllingPerson`.
     minimum: 0
     maximum: 100
     example: 60
+  beneficiaryClass:
+    type: string
+    description: |
+      Description of a class of beneficiaries that are not individually named, e.g. under a discretionary trust.
+      Only used for `beneficialRole` `beneficiary`; replaces `personId` / `person`.
+    maxLength: 2048
+    example: All descendants of Anthony Edward Stark
+  isFiduciary:
+    type: boolean
+    description: |
+      Indicates whether the person holds the role on behalf of someone else (e.g. a nominee settlor or a
+      fiduciary founder). The person on whose behalf the role is held must be given in a separate entry with
+      the same role.
+    example: false
+  hasPowerToRevoke:
+    type: boolean
+    description: Indicates whether the person can revoke the trust or foundation.
+    example: true
+  hasPowerToAppointOrRemove:
+    type: boolean
+    description: Indicates whether the person can appoint or remove trustees or members of the foundation board.
+    example: true
   validFrom:
     description: Date from which the person holds the role.
     $ref: '../../../generics/components/schemas/Date.yaml'

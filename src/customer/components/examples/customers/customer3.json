@@ -1,0 +1,88 @@
+{
+  "id": "customer-3",
+  "number": "12345-8",
+  "name": "Muster Family Trust",
+  "type": "trust",
+  "mainAddress": {
+    "streetLine1": "c/o Alpine Trustees Ltd",
+    "streetLine2": "12 Hill Street",
+    "postalCode": "JE2 4UA",
+    "city": "St Helier",
+    "country": "JE",
+    "countryName": "Jersey"
+  },
+  "status": "active",
+  "referenceCurrency": "CHF",
+  "openingDate": "2021-03-01",
+  "language": "en",
+  "establishmentDate": "2021-01-15",
+  "governingLaw": "JE",
+  "purpose": "privateBenefit",
+  "isRevocable": false,
+  "isDiscretionary": true,
+  "isDomiciliaryCompany": true,
+  "crsClassification": "financialInstitution",
+  "fatcaClassification": "trusteeDocumentedTrust",
+  "wealth": {
+    "estimatedTotalWealth": {
+      "value": 5000000,
+      "currency": "CHF"
+    },
+    "sourceOfWealthList": [
+      {
+        "sourceType": "saleOfCompany",
+        "amount": {
+          "value": 5000000,
+          "currency": "CHF"
+        },
+        "countryOfOrigin": "CH"
+      }
+    ]
+  },
+  "bankAdvisor": {
+    "salutation": "ms",
+    "name": "Anna Beispiel"
+  },
+  "personToCustomerRelationList": [
+    {
+      "contractualRole": "contractingPartner",
+      "beneficialRole": "trustee",
+      "signatoryRight": "inTwos",
+      "person": {
+        "type": "legalPerson",
+        "organisationName": "Alpine Trustees Ltd",
+        "entityType": "company",
+        "legalForm": "Ltd",
+        "incorporationDate": "2004-06-01",
+        "countryOfDomicile": "JE",
+        "registrationList": [
+          {
+            "type": "commercialRegister",
+            "number": "123456",
+            "country": "JE"
+          }
+        ]
+      }
+    },
+    {
+      "beneficialRole": "settlor",
+      "personId": "person-1",
+      "isFiduciary": false,
+      "hasPowerToAppointOrRemove": true
+    },
+    {
+      "beneficialRole": "protector",
+      "personId": "person-2",
+      "hasPowerToAppointOrRemove": true,
+      "validFrom": "2021-01-15"
+    },
+    {
+      "beneficialRole": "beneficiary",
+      "personId": "person-2"
+    },
+    {
+      "beneficialRole": "beneficiary",
+      "beneficiaryClass": "All descendants of Urs Muster"
+    }
+  ]
+}

@@ -1079,6 +1079,44 @@ components:
       pattern: ^[a-z]{2}$
       description: 2-letter ISO 639-1 Language Code.
       example: en
+    Registration:
+      type: object
+      description: Registration of a legal entity or legal arrangement in a public register.
+      required:
+        - type
+        - number
+      properties:
+        type:
+          type: string
+          description: |
+            Type of the register.
+              * `commercialRegister` - Commercial or companies register (e.g. Swiss UID / commercial register).
+              * `trustRegister` - Register of trusts or similar legal arrangements.
+              * `beneficialOwnershipRegister` - Central register of beneficial owners.
+              * `other` - Any other register (see `typeOverride`).
+          enum:
+            - commercialRegister
+            - trustRegister
+            - beneficialOwnershipRegister
+            - other
+          example: commercialRegister
+        typeOverride:
+          type: string
+          description: |
+            Indicates the specific type of register.
+            Should only be used when the type enum value is 'other'.
+          maxLength: 70
+          example: Register of cooperatives
+        number:
+          type: string
+          description: Registration number in the register.
+          maxLength: 35
+          example: CHE-123.456.789
+        country:
+          $ref: '#/components/schemas/Country'
+        registrationDate:
+          description: Date of registration.
+          $ref: '#/components/schemas/Date'
     Amount:
       title: Amount
       type: object
@@ -1561,49 +1599,14 @@ components:
           type: boolean
           description: Denotes if this person is subject to the US Foreign Account Tax Compliance Act (FATCA).
           example: false
-    Registration:
-      type: object
-      description: Registration of a legal entity in a public register.
-      required:
-        - type
-        - number
-      properties:
-        type:
-          type: string
-          description: |
-            Type of the register.
-              * `commercialRegister` - Commercial or companies register (e.g. Swiss UID / commercial register).
-              * `beneficialOwnershipRegister` - Central register of beneficial owners.
-              * `other` - Any other register (see `typeOverride`).
-          enum:
-            - commercialRegister
-            - beneficialOwnershipRegister
-            - other
-          example: commercialRegister
-        typeOverride:
-          type: string
-          description: |
-            Indicates the specific type of register.
-            Should only be used when the type enum value is 'other'.
-          maxLength: 70
-          example: Register of cooperatives
-        number:
-          type: string
-          description: Registration number in the register.
-          maxLength: 35
-          example: CHE-123.456.789
-        country:
-          $ref: '#/components/schemas/Country'
-        registrationDate:
-          description: Date of registration.
-          $ref: '#/components/schemas/Date'
     LegalPerson:
       type: object
       description: |
-        A legal entity with legal personality (e.g. a company). The legal person only carries data with official
-        legal character, as recorded in public registers (e.g. commercial register, LEI). Characteristics of the
-        business relationship, such as tax classification or the business activity actually conducted, are described
-        on the `Customer`.
+        A legal entity with legal personality (e.g. company, foundation). The legal person only carries data with
+        official legal character, as recorded in public registers (e.g. commercial register, LEI). Characteristics of
+        the business relationship, such as tax classification, purpose or business activity, are described on the
+        `Customer`. Legal arrangements without legal personality (e.g. trusts) are not legal persons; they are
+        represented by the `Customer` itself.
       allOf:
         - $ref: '#/components/schemas/PersonBase'
       required:
@@ -1622,12 +1625,14 @@ components:
               * `company` - Corporation or limited liability company (e.g. AG, GmbH, Ltd, Inc).
               * `partnership` - General or limited partnership.
               * `association` - Association or cooperative.
+              * `foundation` - Foundation (e.g. Stiftung).
               * `establishment` - Establishment (Anstalt) under Liechtenstein law.
               * `other` - Any other type (see `entityTypeOverride`).
           enum:
             - company
             - partnership
             - association
+            - foundation
             - establishment
             - other
           example: company
@@ -1696,6 +1701,13 @@ components:
         their beneficial ownership of the assets. At least one of `contractualRole` and `beneficialRole` must be
         provided. Voluntary authority (power of attorney) is not a relation to the customer; it is granted on the
         mandate.
+
+        A person who holds several beneficial roles (e.g. settlor and beneficiary of a revocable trust) has one entry
+        per beneficial role, so that the attributes of each role (e.g. `isFiduciary`, validity) can be given separately.
+
+        A trust is represented by the customer itself (`Customer.type` `trust`); the trustee is linked with
+        `contractualRole` `contractingPartner` and `beneficialRole` `trustee`. A foundation has legal personality and
+        is linked as a legal person with `contractualRole` `contractingPartner`.
       anyOf:
         - required:
             - contractualRole
@@ -1753,10 +1765,19 @@ components:
             Beneficial ownership of the assets, as identified under anti-money-laundering due diligence.
               * `beneficialOwner` - Natural person economically entitled to the assets.
               * `controllingPerson` - Controls an operating legal entity (25% or more of capital or votes, or otherwise).
+              * `settlor` - Settlor of a trust or founder of a foundation.
+              * `trustee` - Trustee of a trust or member of the foundation board.
+              * `protector` - Protector of a trust or foundation.
+              * `beneficiary` - Beneficiary of a trust or foundation. If the beneficiaries are not individually
+                named, describe the class in `beneficiaryClass` and omit the person.
               * `other` - Any other beneficial role.
           enum:
             - beneficialOwner
             - controllingPerson
+            - settlor
+            - trustee
+            - protector
+            - beneficiary
             - other
           example: beneficialOwner
         beneficialRoleOverride:
@@ -1765,13 +1786,35 @@ components:
             Indicates the specific beneficial role of the person.
             Should only be used when the beneficialRole enum value is 'other'.
           maxLength: 70
-          example: Holder of a usufruct
+          example: Enforcer of a trust
         ownershipPercentage:
           type: number
           description: Share of capital or votes held by the person in percent. Only used for `controllingPerson`.
           minimum: 0
           maximum: 100
           example: 60
+        beneficiaryClass:
+          type: string
+          description: |
+            Description of a class of beneficiaries that are not individually named, e.g. under a discretionary trust.
+            Only used for `beneficialRole` `beneficiary`; replaces `personId` / `person`.
+          maxLength: 2048
+          example: All descendants of Anthony Edward Stark
+        isFiduciary:
+          type: boolean
+          description: |
+            Indicates whether the person holds the role on behalf of someone else (e.g. a nominee settlor or a
+            fiduciary founder). The person on whose behalf the role is held must be given in a separate entry with
+            the same role.
+          example: false
+        hasPowerToRevoke:
+          type: boolean
+          description: Indicates whether the person can revoke the trust or foundation.
+          example: true
+        hasPowerToAppointOrRemove:
+          type: boolean
+          description: Indicates whether the person can appoint or remove trustees or members of the foundation board.
+          example: true
         validFrom:
           description: Date from which the person holds the role.
           $ref: '#/components/schemas/Date'
@@ -1811,10 +1854,10 @@ components:
       type: object
       description: |
         The business partner of the bank: the customer relationship as a whole, whether it is held by one or more
-        individuals or by a legal entity. The persons involved and their roles are linked through
-        `personToCustomerRelationList`. Characteristics of the business partner that are not recorded in a public
-        register (e.g. tax classification, business activity) are described here; registered data of a legal entity
-        is on the `LegalPerson`.
+        individuals, by a legal entity or by a legal arrangement without legal personality (e.g. a trust). The persons
+        involved and their roles are linked through `personToCustomerRelationList`. Characteristics of the business
+        partner that are not recorded in a public register (e.g. purpose, tax classification, trust terms) are
+        described here; registered data of a legal entity is on the `LegalPerson`.
       required:
         - name
         - type
@@ -1843,12 +1886,17 @@ components:
             Type of customer relationship.
               * `individual` - A single natural person.
               * `groupOfIndividuals` - Several natural persons, e.g. joint account holders.
-              * `legalEntity` - A legal entity, e.g. a company.
+              * `legalEntity` - A legal entity other than a foundation, e.g. a company.
+              * `foundation` - A foundation; the foundation itself is the contracting partner.
+              * `trust` - A trust or similar legal arrangement without legal personality; the trustee is the
+                contracting partner.
               * `other` - Any other type (see `typeOverride`).
           enum:
             - individual
             - groupOfIndividuals
             - legalEntity
+            - foundation
+            - trust
             - other
           example: individual
         typeOverride:
@@ -1886,11 +1934,61 @@ components:
         language:
           description: Preferred language of the customer.
           $ref: '#/components/schemas/Language'
+        establishmentDate:
+          description: |
+            Date on which a legal arrangement was established, e.g. the date of the trust deed. Only used for
+            customers without legal personality (e.g. `trust`); for legal entities see `LegalPerson.incorporationDate`.
+          $ref: '#/components/schemas/Date'
+        governingLaw:
+          description: Country whose law governs the legal arrangement, e.g. the law of the trust deed. Only used for `trust`.
+          $ref: '#/components/schemas/Country'
+        registrationList:
+          type: array
+          description: |
+            Registrations of the legal arrangement in public registers, e.g. a trust register or a beneficial
+            ownership register. Only used for customers without legal personality; registrations of legal entities
+            are on the `LegalPerson`.
+          items:
+            $ref: '#/components/schemas/Registration'
+        purpose:
+          type: string
+          description: |
+            Purpose of the business partner. Not used for `individual` and `groupOfIndividuals`.
+              * `privateBenefit` - Benefits specific persons, e.g. a family trust or family foundation.
+              * `charitable` - Serves a charitable or public-benefit purpose.
+              * `commercial` - Conducts a commercial business.
+              * `other` - Any other purpose (see `purposeOverride`).
+          enum:
+            - privateBenefit
+            - charitable
+            - commercial
+            - other
+          example: privateBenefit
+        purposeOverride:
+          type: string
+          description: |
+            Indicates the specific purpose of the business partner.
+            Should only be used when the purpose enum value is 'other'.
+          maxLength: 70
+          example: Employee benefit trust
+        isRevocable:
+          type: boolean
+          description: |
+            Indicates whether the settlor or founder can revoke the trust or foundation.
+            Only used for `trust` and `foundation`.
+          example: false
+        isDiscretionary:
+          type: boolean
+          description: |
+            Indicates whether distributions are at the discretion of the trustee or foundation board, as opposed to
+            fixed entitlements of the beneficiaries. Only used for `trust` and `foundation`.
+          example: true
         isDomiciliaryCompany:
           type: boolean
           description: |
             Indicates whether the business partner is a domiciliary company, i.e. it does not conduct a trading,
-            manufacturing or other commercial business. Not used for `individual` and `groupOfIndividuals`.
+            manufacturing or other commercial business (typically true for trusts and private foundations).
+            Not used for `individual` and `groupOfIndividuals`.
           example: true
         industry:
           type: string
@@ -1935,6 +2033,7 @@ components:
               * `registeredDeemedCompliantFfi` - Registered deemed-compliant foreign financial institution.
               * `certifiedDeemedCompliantFfi` - Certified deemed-compliant foreign financial institution.
               * `ownerDocumentedFfi` - Owner-documented foreign financial institution.
+              * `trusteeDocumentedTrust` - Trustee-documented trust.
               * `nonParticipatingFfi` - Non-participating foreign financial institution.
               * `exemptBeneficialOwner` - Exempt beneficial owner.
               * `activeNffe` - Active non-financial foreign entity.
@@ -1945,6 +2044,7 @@ components:
             - registeredDeemedCompliantFfi
             - certifiedDeemedCompliantFfi
             - ownerDocumentedFfi
+            - trusteeDocumentedTrust
             - nonParticipatingFfi
             - exemptBeneficialOwner
             - activeNffe
@@ -1966,7 +2066,7 @@ components:
           example: 98Q96B.00000.LE.250
         wealth:
           description: |
-            Total assets of the business partner and their origin, e.g. the assets of a legal entity.
+            Total assets of the business partner and their origin, e.g. the assets of a trust or foundation.
             For individuals, wealth is given on the natural persons.
           $ref: '#/components/schemas/Wealth'
         personToCustomerRelationList:
