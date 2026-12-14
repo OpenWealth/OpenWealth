@@ -1,0 +1,17 @@
+type: object
+required:
+  - estimatedTotalWealth
+properties:
+  estimatedTotalWealth:
+    $ref: 'Amount.yaml'
+  sourceOfWealthList:
+    type: array
+    items:
+      $ref: 'SourceOfWealth.yaml'
+  additionalInformation:
+    description:
+      'Description of the most important milestones/economic activities;
+      which form the basis for the assets of the customer.'
+    type: string
+    maxLength: 2048
+    example: This is additional information.

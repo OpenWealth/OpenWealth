@@ -1,0 +1,61 @@
+type: object
+description: Mandate entity.
+required:
+  - type
+  - referenceCurrency
+properties:
+  id:
+    type: string
+    description: Unique and unambiguous identification for the mandate.
+    maxLength: 128
+    example: 7f3c2c4e-9c8a-4b0a-9c1e-2e4f6b0d2a11
+    readOnly: true
+  customerId:
+    type: string
+    description: |
+      Unique and unambiguous identification used by the bank for the customer. Used in an `addMandate`
+      case to open the mandate under an existing customer; for a new customer, provide the embedded `customer` object instead.
+    maxLength: 128
+    example: 3f1c6a3e-9b7e-4f8b-a7c9-1d2e4a8c6b5f
+  customer:
+    $ref: Customer.yaml
+  type:
+    type: string
+    description: Indicates the type of the mandate.
+    enum:
+      - executionOnly
+      - discretionary
+      - advisory
+      - other
+    example: discretionary
+  typeOverride:
+    type: string
+    description: |
+      Indicates the specific type of the mandate.
+      Should only be used when the type enum value is 'other'.
+    maxLength: 70
+    example: Pension mandate
+  name:
+    type: string
+    description: Name of the mandate.
+    maxLength: 70
+    example: Discretionary mandate for private investments
+  referenceCurrency:
+    $ref: '../../../generics/components/schemas/Currency.yaml'
+  openingDate:
+    $ref: '../../../generics/components/schemas/Date.yaml'
+  correspondenceList:
+    type: array
+    description: List of correspondence of the mandate.
+    items:
+      $ref: Correspondence.yaml
+  powerOfAttorneyList:
+    type: array
+    description: List of power of attorney of the mandate.
+    items:
+      $ref: PowerOfAttorney.yaml
+  expectedFundFlowList:
+    type: array
+    description: List of expected fund flows for the mandate.
+    items:
+      $ref: ExpectedFundFlow.yaml

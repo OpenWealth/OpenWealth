@@ -1,0 +1,41 @@
+type: object
+required:
+  - sourceType
+  - amount
+properties:
+  sourceType:
+    type: string
+    description: Original source of assets.
+    enum:
+      - incomeFromEmployment
+      - incomeFromBusinessOwnership
+      - saleOfCompany
+      - saleOfNonFinancialAssets
+      - lifeInsurance
+      - pensionAssets
+      - inheritance
+      - gift
+      - loan
+      - saleOfFinancialAssets
+      - capitalGains
+      - other
+    example: saleOfCompany
+  sourceTypeOverride:
+    type: string
+    description: |
+      Indicates the specific type of the source of wealth.
+      Should only be used when the sourceType enum value is 'other'.
+    maxLength: 70
+    example: Lottery win
+  amount:
+    $ref: 'Amount.yaml'
+  countryOfOrigin:
+    type: string
+    pattern: '^[A-Z]{2}$'
+    description: Country of origin of the source of wealth, in ISO 3166-1 alpha-2 format.
+    example: US
+  additionalInformation:
+    type: string
+    description: 'Description of the most important milestones/economic activities; which form the basis for the assets of the customer.'
+    maxLength: 2048
+    example: This is additional information.

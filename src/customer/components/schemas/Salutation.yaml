@@ -1,0 +1,20 @@
+type: string
+description: Salutation of the person.
+enum:
+  - ms
+  - mrs
+  - mr
+  - msAndMr
+  - mrsAndMr
+  - mrAndMs
+  - mrAndMrs
+  - sirOrMadam
+  - heirsOf
+  - ladies
+  - sirs
+  - ladiesAndGentlemen
+  - family
+  - siblings
+  - communityOfHeirs
+  - other
+example: ms

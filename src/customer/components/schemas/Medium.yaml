@@ -1,0 +1,34 @@
+type: object
+required:
+  - type
+  - value
+properties:
+  type:
+    type: string
+    description: Medium for contacting the customer.
+    enum:
+      - email
+      - phone
+      - fax
+      - mobile
+      - website
+      - socialMedia
+      - other
+    example: phone
+  typeOverride:
+    type: string
+    description: |
+      Indicates the specific type of communication medium.
+      Should only be used when the type enum value is 'other'.
+    maxLength: 70
+    example: Messenger app
+  value:
+    type: string
+    description: Content of the contact detail, e.g. phone number, email-address, URL.
+    maxLength: 70
+    example: '0041998887766'
+  additionalInformation:
+    type: string
+    description: Used to indicate additional information regarding the contact detail.
+    example: Fixed line home Sidney Australia
+    maxLength: 2048

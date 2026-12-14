@@ -1,0 +1,14 @@
+type: object
+required:
+  - highestDiploma
+properties:
+  highestDiploma:
+    type: string
+    description: Highest degree of education attained by the person.
+    maxLength: 35
+    example: Master of Science
+  educationItemList:
+    type: array
+    description: List of education items of the person.
+    items:
+      $ref: 'EducationItem.yaml'

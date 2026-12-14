@@ -1,0 +1,16 @@
+type: object
+required:
+  - estimatedYearlyIncome
+properties:
+  estimatedYearlyIncome:
+    $ref: 'Amount.yaml'
+  additionalInformation:
+    type: string
+    description: Free text field to provide additional information.
+    maxLength: 2048
+    example: This is additional information.
+  sourceOfIncomeList:
+    type: array
+    description: List of sources of income of the person.
+    items:
+      $ref: 'SourceOfIncome.yaml'

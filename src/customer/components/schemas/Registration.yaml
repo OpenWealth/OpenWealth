@@ -1,0 +1,35 @@
+type: object
+description: Registration of a legal entity in a public register.
+required:
+  - type
+  - number
+properties:
+  type:
+    type: string
+    description: |
+      Type of the register.
+        * `commercialRegister` - Commercial or companies register (e.g. Swiss UID / commercial register).
+        * `beneficialOwnershipRegister` - Central register of beneficial owners.
+        * `other` - Any other register (see `typeOverride`).
+    enum:
+      - commercialRegister
+      - beneficialOwnershipRegister
+      - other
+    example: commercialRegister
+  typeOverride:
+    type: string
+    description: |
+      Indicates the specific type of register.
+      Should only be used when the type enum value is 'other'.
+    maxLength: 70
+    example: Register of cooperatives
+  number:
+    type: string
+    description: Registration number in the register.
+    maxLength: 35
+    example: CHE-123.456.789
+  country:
+    $ref: 'Country.yaml'
+  registrationDate:
+    description: Date of registration.
+    $ref: '../../../generics/components/schemas/Date.yaml'

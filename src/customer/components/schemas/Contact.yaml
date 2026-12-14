@@ -1,0 +1,19 @@
+type: object
+required:
+  - salutation
+  - name
+properties:
+  salutation:
+    $ref: Salutation.yaml
+  name:
+    type: string
+    description: Field to indicate the name.
+    maxLength: 35
+    example: Jon Doe
+  address:
+    description: Physical address of the contact.
+    $ref: Address.yaml
+  mediumList:
+    description: List of media channels of the contact.
+    items:
+      $ref: Medium.yaml

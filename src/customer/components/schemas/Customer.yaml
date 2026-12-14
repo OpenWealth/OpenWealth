@@ -1,0 +1,173 @@
+type: object
+description: |
+  The business partner of the bank: the customer relationship as a whole, whether it is held by one or more
+  individuals or by a legal entity. The persons involved and their roles are linked through
+  `personToCustomerRelationList`. Characteristics of the business partner that are not recorded in a public
+  register (e.g. tax classification, business activity) are described here; registered data of a legal entity
+  is on the `LegalPerson`.
+required:
+  - name
+  - type
+  - mainAddress
+properties:
+  id:
+    type: string
+    description:
+      Unique and unambiguous identification (i.e. UUID) used by the bank
+      for the customer.
+    maxLength: 128
+    example: 3f1c6a3e-9b7e-4f8b-a7c9-1d2e4a8c6b5f
+    readOnly: true
+  number:
+    type: string
+    description: Contains the customers custody proprietary customer number if available.
+    maxLength: 70
+    example: 12345-6
+    readOnly: true
+  name:
+    type: string
+    description: Name of the customer.
+    maxLength: 140
+    example: Anna Muster
+  type:
+    type: string
+    description: |
+      Type of customer relationship.
+        * `individual` - A single natural person.
+        * `groupOfIndividuals` - Several natural persons, e.g. joint account holders.
+        * `legalEntity` - A legal entity, e.g. a company.
+        * `other` - Any other type (see `typeOverride`).
+    enum:
+      - individual
+      - groupOfIndividuals
+      - legalEntity
+      - other
+    example: individual
+  typeOverride:
+    type: string
+    description: |
+      Indicates the specific type of customer relationship.
+      Should only be used when the type enum value is 'other'.
+    maxLength: 70
+    example: Community of property
+  mainAddress:
+    description: Main address of the customer for correspondence purposes.
+    $ref: Address.yaml
+  status:
+    type: string
+    description: Status of the customer relationship.
+    enum:
+      - active
+      - inactive
+    example: active
+    readOnly: true
+  referenceCurrency:
+    $ref: '../../../generics/components/schemas/Currency.yaml'
+  openingDate:
+    $ref: '../../../generics/components/schemas/Date.yaml'
+  salutation:
+    $ref: Salutation.yaml
+  salutationOverride:
+    type: string
+    description: |
+      Field to indicate the salutation override.
+      Should only be used when salutation enum value is 'other' and 
+      the salutation value is not sufficient to address the customer.
+    maxLength: 128
+    example: Your Highness
+  language:
+    description: Preferred language of the customer.
+    $ref: Language.yaml
+  isDomiciliaryCompany:
+    type: boolean
+    description: |
+      Indicates whether the business partner is a domiciliary company, i.e. it does not conduct a trading,
+      manufacturing or other commercial business. Not used for `individual` and `groupOfIndividuals`.
+    example: true
+  industry:
+    type: string
+    description: Industry / NOGA code of the business conducted by the business partner.
+    maxLength: 35
+    example: Financial Services
+  businessActivity:
+    type: string
+    description: |
+      Description of the business activity actually conducted by the business partner, as established in
+      due diligence. The activity recorded in the register is given in `LegalPerson.businessActivity`.
+    maxLength: 250
+    example: Trading of commodities (mainly crude oil).
+  crsClassification:
+    type: string
+    description: |
+      Classification of the business partner under the Common Reporting Standard (CRS).
+      Not used for `individual` and `groupOfIndividuals`.
+        * `financialInstitution` - Reporting or non-reporting financial institution.
+        * `activeNfe` - Active non-financial entity.
+        * `passiveNfe` - Passive non-financial entity; its controlling persons are reportable.
+        * `other` - Any other classification (see `crsClassificationOverride`).
+    enum:
+      - financialInstitution
+      - activeNfe
+      - passiveNfe
+      - other
+    example: passiveNfe
+  crsClassificationOverride:
+    type: string
+    description: |
+      Indicates the specific CRS classification.
+      Should only be used when the crsClassification enum value is 'other'.
+    maxLength: 70
+    example: Investment entity in a non-participating jurisdiction
+  fatcaClassification:
+    type: string
+    description: |
+      Classification of the business partner under FATCA (Chapter 4 status).
+      Not used for `individual` and `groupOfIndividuals`.
+        * `participatingFfi` - Participating or reporting Model 1 / Model 2 foreign financial institution.
+        * `registeredDeemedCompliantFfi` - Registered deemed-compliant foreign financial institution.
+        * `certifiedDeemedCompliantFfi` - Certified deemed-compliant foreign financial institution.
+        * `ownerDocumentedFfi` - Owner-documented foreign financial institution.
+        * `nonParticipatingFfi` - Non-participating foreign financial institution.
+        * `exemptBeneficialOwner` - Exempt beneficial owner.
+        * `activeNffe` - Active non-financial foreign entity.
+        * `passiveNffe` - Passive non-financial foreign entity.
+        * `other` - Any other classification (see `fatcaClassificationOverride`).
+    enum:
+      - participatingFfi
+      - registeredDeemedCompliantFfi
+      - certifiedDeemedCompliantFfi
+      - ownerDocumentedFfi
+      - nonParticipatingFfi
+      - exemptBeneficialOwner
+      - activeNffe
+      - passiveNffe
+      - other
+    example: passiveNffe
+  fatcaClassificationOverride:
+    type: string
+    description: |
+      Indicates the specific FATCA classification.
+      Should only be used when the fatcaClassification enum value is 'other'.
+    maxLength: 70
+    example: Excepted NFFE
+  giin:
+    type: string
+    description: Global Intermediary Identification Number assigned by the IRS under FATCA.
+    maxLength: 19
+    pattern: '^[A-Z0-9]{6}\.[A-Z0-9]{5}\.[A-Z]{2}\.[0-9]{3}$'
+    example: 98Q96B.00000.LE.250
+  wealth:
+    description: |
+      Total assets of the business partner and their origin, e.g. the assets of a legal entity.
+      For individuals, wealth is given on the natural persons.
+    $ref: Wealth.yaml
+  personToCustomerRelationList:
+    type: array
+    description: List of relations between the customer and persons.
+    items:
+      $ref: PersonToCustomerRelation.yaml
+  bankAdvisor:
+    description:
+      Indicates the instruction/full name of the bank advisor on the side
+      of the custody bank.
+    $ref: Contact.yaml
