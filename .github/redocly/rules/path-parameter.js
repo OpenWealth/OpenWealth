@@ -17,13 +17,15 @@ function checkPathParameter(options) {
               });
             }
 
-            if(!parameterObject.name.endsWith('Id')) {
-              report({
-                message: `Path parameter \`${parameterName}\` must be an identifier.`,
-                location: location.child([parameterName, 'name']),
-                suggest: [parameterObject.name+'Id'],
-              });
-            }
+            // Disabled: path parameters are not required to end with 'Id' (e.g. the case action in
+            // /cases/{caseId}/actions/{action}).
+            // if(!parameterObject.name.endsWith('Id')) {
+            //   report({
+            //     message: `Path parameter \`${parameterName}\` must be an identifier.`,
+            //     location: location.child([parameterName, 'name']),
+            //     suggest: [parameterObject.name+'Id'],
+            //   });
+            // }
 
             if(parameterObject.required !== true) {
               report({
@@ -45,13 +47,15 @@ function checkPathParameter(options) {
                 location: location.child([operation.indexOf(op), 'name']),
               });
             }
-            if(!op.name.endsWith('Id')) {
-              report({
-                message: `Path parameter \`${op.name}\` must be an identifier.`,
-                location: location.child([operation.indexOf(op), 'name']),
-                suggest: [op.name+'Id'],
-              });
-            }
+            // Disabled: path parameters are not required to end with 'Id' (e.g. the case action in
+            // /cases/{caseId}/actions/{action}).
+            // if(!op.name.endsWith('Id')) {
+            //   report({
+            //     message: `Path parameter \`${op.name}\` must be an identifier.`,
+            //     location: location.child([operation.indexOf(op), 'name']),
+            //     suggest: [op.name+'Id'],
+            //   });
+            // }
           }
         }
       }

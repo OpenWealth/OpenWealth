@@ -1,0 +1,43 @@
+{
+  "id": "person-2",
+  "type": "naturalPerson",
+  "language": "de",
+  "countryOfDomicile": "CH",
+  "openingDate": "2018-04-13",
+  "taxDomicileList": [
+    "CH"
+  ],
+  "communicationMediumList": [
+    {
+      "type": "phone",
+      "value": "0041998887755"
+    },
+    {
+      "type": "email",
+      "value": "linda.muster@example.com"
+    }
+  ],
+  "givenName": "Linda",
+  "lastName": "Muster",
+  "title": "PhD",
+  "dateOfBirth": "1981-02-13",
+  "dateOfMarriage": "2018-04-13",
+  "gender": "female",
+  "nationalityList": [
+    "CH"
+  ],
+  "civilStatus": "married",
+  "tinList": [
+    {
+      "number": "123-12-1234",
+      "country": "CH"
+    }
+  ],
+  "placeOfBirth": "CH",
+  "personToPersonRelationList": [
+    {
+      "relation": "isSpouseOf",
+      "relatedPersonId": "person-1"
+    }
+  ]
+}

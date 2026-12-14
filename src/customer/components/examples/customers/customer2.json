@@ -1,0 +1,36 @@
+{
+  "id": "customer-2",
+  "number": "12345-7",
+  "name": "Urs u/o Linda Muster",
+  "type": "groupOfIndividuals",
+  "mainAddress": {
+    "streetLine1": "Bahnhofstrasse 12",
+    "postalCode": "8001",
+    "city": "Zürich",
+    "stateProvince": "ZH",
+    "country": "CH",
+    "countryName": "Switzerland"
+  },
+  "status": "active",
+  "referenceCurrency": "CHF",
+  "openingDate": "2018-04-13",
+  "language": "de",
+  "bankAdvisor": {
+    "salutation": "ms",
+    "name": "Anna Beispiel"
+  },
+  "personToCustomerRelationList": [
+    {
+      "contractualRole": "contractingPartner",
+      "beneficialRole": "beneficialOwner",
+      "signatoryRight": "individually",
+      "personId": "person-1"
+    },
+    {
+      "contractualRole": "contractingPartner",
+      "beneficialRole": "beneficialOwner",
+      "signatoryRight": "individually",
+      "personId": "person-2"
+    }
+  ]
+}

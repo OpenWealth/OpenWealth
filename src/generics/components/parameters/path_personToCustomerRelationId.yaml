@@ -1,0 +1,10 @@
+in: path
+name: personToCustomerRelationId
+required: true
+schema:
+  type: string
+  minLength: 1
+  maxLength: 128
+  example: 6c4e1b92-5f7a-4d3c-8e9b-2a1f6d7c0e54
+  description: Unique and unambiguous identification used by the bank for the relation between a person and a customer.
+description: Person to Customer Relation ID Parameter.

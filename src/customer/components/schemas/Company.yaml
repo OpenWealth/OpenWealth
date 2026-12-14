@@ -1,0 +1,25 @@
+type: object
+required:
+  - name
+properties:
+  name:
+    type: string
+    description: Name of the company the person works/worked for.
+    maxLength: 140
+    example: Beispiel AG
+  countryOfDomicile:
+    $ref: 'Country.yaml'
+  description:
+    type: string
+    description: Description of the business activity of the company and industry (e.g. NOGA Code).
+    maxLength: 250
+    example: The Beispiel AG trades with commodities (mainly crude oil). Noga Code "661200".
+  size:
+    type: integer
+    description: Number of employees of company.
+    example: 5145
+  industry:
+    type: string
+    description: Industry of the company / NOGA code of company.
+    maxLength: 35
+    example: Financial Services

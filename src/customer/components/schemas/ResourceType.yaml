@@ -1,0 +1,12 @@
+type: string
+description: Type of a resource managed through the Customer API.
+enum:
+  - customer
+  - person
+  - personToCustomerRelation
+  - mandate
+  - powerOfAttorney
+  - correspondence
+  - document
+  - other
+example: customer

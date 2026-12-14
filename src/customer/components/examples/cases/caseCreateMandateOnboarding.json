@@ -1,0 +1,165 @@
+{
+  "type": "addMandate",
+  "title": "Mandate Opening for Client Anna Muster",
+  "description": "Opening a new discretionary mandate for the client.",
+  "content": {
+    "customer": {
+      "name": "Anna Muster",
+      "type": "individual",
+      "referenceCurrency": "CHF",
+      "mainAddress": {
+        "streetLine1": "Langasse 12",
+        "postalCode": "8048",
+        "city": "Zürich",
+        "stateProvince": "ZH",
+        "country": "CH",
+        "countryName": "Switzerland"
+      },
+      "salutation": "ms",
+      "language": "de",
+      "personToCustomerRelationList": [
+        {
+          "person": {
+            "type": "naturalPerson",
+            "openingDate": "2018-04-13",
+            "language": "de",
+            "givenName": "Anna",
+            "lastName": "Muster",
+            "title": "PhD",
+            "dateOfBirth": "1981-04-13",
+            "gender": "female",
+            "nationalityList": [
+              "CH"
+            ],
+            "civilStatus": "married",
+            "tinList": [
+              {
+                "number": "123-12-1234",
+                "country": "CH"
+              }
+            ],
+            "placeOfBirth": "CH",
+            "income": {
+              "estimatedYearlyIncome": {
+                "value": 200000,
+                "currency": "CHF"
+              },
+              "sourceOfIncomeList": [
+                {
+                  "type": "salaryOrBonuses",
+                  "amount": {
+                    "value": 200000,
+                    "currency": "CHF"
+                  },
+                  "industry": "Financial Services",
+                  "countryOfOrigin": "US"
+                }
+              ]
+            },
+            "wealth": {
+              "estimatedTotalWealth": {
+                "value": 100000,
+                "currency": "CHF"
+              },
+              "sourceOfWealthList": [
+                {
+                  "sourceType": "incomeFromEmployment",
+                  "amount": {
+                    "value": 100000,
+                    "currency": "CHF"
+                  },
+                  "countryOfOrigin": "CH"
+                }
+              ]
+            },
+            "employment": {
+              "status": "employed",
+              "profession": "Economist",
+              "employmentItemList": [
+                {
+                  "position": "CEO",
+                  "company": {
+                    "name": "Beispiel AG",
+                    "countryOfDomicile": "CH",
+                    "description": "The Beispiel AG trades with commodities (mainly crude oil). Noga Code \"661200\".",
+                    "size": 5145,
+                    "industry": "Financial Services"
+                  },
+                  "period": "15.05.2011 - current"
+                }
+              ]
+            },
+            "education": {
+              "highestDiploma": "Master of Science",
+              "educationItemList": [
+                {
+                  "diploma": "Master of Science",
+                  "graduationYear": "2001",
+                  "institute": "University of Berlin",
+                  "studyProgramme": "Economics"
+                }
+              ]
+            },
+            "isPep": false,
+            "isFatca": false
+          },
+          "contractualRole": "contractingPartner",
+          "beneficialRole": "beneficialOwner",
+          "signatoryRight": "individually"
+        }
+      ]
+    },
+    "type": "discretionary",
+    "name": "Discretionary mandate for private investments",
+    "referenceCurrency": "CHF",
+    "correspondenceList": [
+      {
+        "type": "letter",
+        "salutation": "other",
+        "salutationOverride": "Anna Muster",
+        "careOf": "c/o Anthony Stark",
+        "receptionRestriction": "confidential",
+        "address": {
+          "streetLine1": "Bahnhofstrasse 12",
+          "streetLine2": "Apt 4B",
+          "postalCode": "8001",
+          "city": "Zürich",
+          "stateProvince": "ZH",
+          "country": "CH",
+          "countryName": "Switzerland"
+        }
+      }
+    ],
+    "powerOfAttorneyList": [
+      {
+        "scope": "management",
+        "signatoryRight": "individually",
+        "validFrom": "2026-04-13",
+        "validBeyondIncapacity": true,
+        "validBeyondDeath": true,
+        "person": {
+          "type": "legalPerson",
+          "organisationName": "Muster AG",
+          "additionalInformation": "The Muster AG is a family office managing the wealth of the Muster family"
+        }
+      }
+    ],
+    "expectedFundFlowList": [
+      {
+        "type": "inflow",
+        "amount": {
+          "value": 500000,
+          "currency": "CHF"
+        },
+        "dateReceivedOrSent": "2026-04-13",
+        "counterparty": "Muster AG",
+        "purpose": "Cash In for mandate investment",
+        "frequency": "oneTime",
+        "countryOfOrigin": "CH",
+        "accountOfOrigin": "CH89370400440532013000",
+        "nameOfBank": "ZKB",
+        "domicileOfBank": "CH"
+      }
+    ]
+  }
+}

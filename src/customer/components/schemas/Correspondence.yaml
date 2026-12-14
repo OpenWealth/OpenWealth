@@ -1,0 +1,68 @@
+type: object
+required:
+  - type
+  - salutation
+properties:
+  id:
+    type: string
+    description: Unique and unambiguous identification for the correspondence.
+    maxLength: 128
+    example: 550e8400-e29b-41d4-a716-446655440000
+    readOnly: true
+  mandateId:
+    type: string
+    description: |
+      Unique and unambiguous identification used by the bank for the mandate. Required in an
+      `addCorrespondence` case to identify the mandate the correspondence is added to.
+    maxLength: 128
+    example: 7f3c2c4e-9c8a-4b0a-9c1e-2e4f6b0d2a11
+  type:
+    type: string
+    description: Type of the correspondence.
+    enum:
+      - letter
+      - email
+      - phone
+      - fax
+      - other
+    example: letter
+  typeOverride:
+    type: string
+    description: |
+      Indicates the specific type of correspondence.
+      Should only be used when the type enum value is 'other'.
+    maxLength: 70
+    example: E-banking mailbox
+  receptionRestriction:
+    type: string
+    description: Reception restrictions for the physical delivery of postal items.
+    maxLength: 35
+    example: confidential
+  salutation:
+    $ref: Salutation.yaml
+  salutationOverride:
+    type: string
+    description: |
+      Field to indicate the salutation override.
+      Should only be used when salutation enum value is 'other' and 
+      the salutation value is not sufficient to address the customer.
+    maxLength: 128
+    example: Your Highness
+  careOf:
+    type: string
+    description: |
+      When the individual resides at another person's address, the name
+      of the other person.
+    maxLength: 35
+    example: c/o Hans Muster
+  toTheAttentionOf:
+    type: string
+    description: When the mail should be distributed to a specific person within a company.
+    maxLength: 35
+    example: Anna Beispiel
+  address:
+    description: Physical address of the customer for correspondence purposes.
+    $ref: Address.yaml
+  medium:
+    description: Medium details of the customer for correspondence purposes.
+    $ref: Medium.yaml

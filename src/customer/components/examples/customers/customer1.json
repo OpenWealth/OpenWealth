@@ -1,0 +1,30 @@
+{
+  "id": "customer-1",
+  "number": "12345-6",
+  "name": "Urs Muster",
+  "type": "individual",
+  "mainAddress": {
+    "streetLine1": "Bahnhofstrasse 12",
+    "postalCode": "8001",
+    "city": "Zürich",
+    "stateProvince": "ZH",
+    "country": "CH",
+    "countryName": "Switzerland"
+  },
+  "status": "active",
+  "referenceCurrency": "CHF",
+  "openingDate": "2018-04-13",
+  "language": "de",
+  "bankAdvisor": {
+    "salutation": "ms",
+    "name": "Anna Beispiel"
+  },
+  "personToCustomerRelationList": [
+    {
+      "contractualRole": "contractingPartner",
+      "beneficialRole": "beneficialOwner",
+      "signatoryRight": "individually",
+      "personId": "person-1"
+    }
+  ]
+}

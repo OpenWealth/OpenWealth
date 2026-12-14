@@ -1,0 +1,41 @@
+type: object
+required:
+  - type
+  - amount
+properties:
+  type:
+    type: string
+    description: Type of source of income.
+    enum:
+      - salaryOrBonuses
+      - selfEmploymentIncome
+      - pension
+      - incomeFromFinancialAssets
+      - incomeFromRealEstate
+      - dividendsFromShareholdings
+      - other
+    example: salaryOrBonuses
+  typeOverride:
+    type: string
+    description: |
+      Indicates the specific type of the source of income.
+      Should only be used when the type enum value is 'other'.
+    maxLength: 70
+    example: Royalties
+  amount:
+    $ref: 'Amount.yaml'
+  industry:
+    type: string
+    description: Industry of employment/source of income.
+    maxLength: 35
+    example: Financial Services
+  countryOfOrigin:
+    type: string
+    pattern: '^[A-Z]{2}$'
+    description: Country of origin of the source of income, in ISO 3166-1 alpha-2 format.
+    example: US
+  additionalInformation:
+    type: string
+    description: Free text field to provide additional information.
+    maxLength: 2048
+    example: This is additional information.

@@ -1,0 +1,22 @@
+type: object
+required:
+  - position
+  - company
+properties:
+  position:
+    type: string
+    description: Function/position which the person helds at the company.
+    maxLength: 35
+    example: CEO
+  company:
+    $ref: 'Company.yaml'
+  period:
+    type: string
+    description: Period of time e.g. a job was held / a company owned.
+    maxLength: 70
+    example: 15.05.2011 - 05.02.2020
+  additionalInformation:
+    type: string
+    description: Free text field to provide additional information.
+    maxLength: 2048
+    example: This is additional information.

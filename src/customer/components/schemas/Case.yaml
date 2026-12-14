@@ -1,0 +1,140 @@
+type: object
+description: |
+  Represents a case (process) in the customer lifecycle management, such as mandate opening, address change,
+  account closure, or any other structured workflow. A case tracks the type, status, and type-specific content
+  of a lifecycle process.
+required:
+  - type
+  - status
+  - title
+properties:
+  id:
+    type: string
+    description:
+      Unique and unambiguous identification (i.e. UUID) used by the bank
+      for the case.
+    maxLength: 128
+    example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    readOnly: true
+  type:
+    type: string
+    description: |
+      Indicates the type of lifecycle process this case represents. The type determines the schema of `content`.
+        * `addCustomer` - Onboard a new customer. Content: `Customer`.
+        * `addPerson` - Add a new person. Content: `Person`.
+        * `addPersonToCustomerRelation` - Link a new or existing person to an existing customer. Content: `PersonToCustomerRelation`.
+        * `addMandate` - Open a new mandate under a new or existing customer. Content: `Mandate`.
+        * `addPowerOfAttorney` - Grant a power of attorney on a mandate. Content: `PowerOfAttorney`.
+        * `addCorrespondence` - Add a correspondence configuration to a mandate. Content: `Correspondence`.
+        * `modifyObject` - Change an existing resource with a JSON Patch. Content: `ModifyContent`.
+        * `removeObject` - Remove an existing resource. Content: `RemoveContent`.
+        * `other` - Bank-specific process (see `typeOverride`). Content: `OtherContent`.
+    enum:
+      - addCustomer
+      - addPerson
+      - addPersonToCustomerRelation
+      - addMandate
+      - addPowerOfAttorney
+      - addCorrespondence
+      - modifyObject
+      - removeObject
+      - other
+    example: addMandate
+  typeOverride:
+    type: string
+    description:
+      Indicates the specific case type. Attribute shall only be used if
+      the case type is not already part of the ENUM of the attribute "type"
+      hence in exceptional cases (in case of type "other").
+    maxLength: 70
+    example: customProcess
+  status:
+    type: string
+    description: |
+      Indicates the current status of the case in its lifecycle. The status is changed by the bank or
+      through the actions on the case; it cannot be set directly by the API consumer.
+        * `draft` - Created by the API consumer and not yet submitted. Can be updated, submitted or cancelled.
+        * `submitted` - Submitted by the API consumer and waiting to be picked up by the bank.
+        * `actionRequired` - Returned by the bank because further information or documents are needed
+          (see `statusReasonList` and `outputList`). Can be updated and submitted again.
+        * `inReview` - Being reviewed by the bank, including any internal approval.
+        * `approved` - Approved by the bank; the resulting resources are being set up.
+        * `rejected` - Final. Declined by the bank (see `statusReasonList`).
+        * `completed` - Final. Processing finished; created or modified resources are listed in `outputList`.
+        * `cancelled` - Final. Withdrawn by the API consumer.
+    enum:
+      - draft
+      - submitted
+      - actionRequired
+      - inReview
+      - approved
+      - rejected
+      - completed
+      - cancelled
+    example: submitted
+    readOnly: true
+  title:
+    type: string
+    description: A short descriptive title for the case.
+    maxLength: 140
+    example: Mandate Opening for Client Stark
+  description:
+    type: string
+    description: A detailed description providing additional context for the case.
+    maxLength: 500
+    example: Opening a new discretionary mandate for the client.
+  dueDate:
+    description: Target completion date for the case.
+    type: string
+    format: date
+    example: 2018-04-13
+  createdDateTime:
+    description: The date time when the case was created.
+    type: string
+    format: date-time
+    example: 2018-04-13T16:00:00Z
+    readOnly: true
+  updatedDateTime:
+    description: The date time when the case was last updated.
+    type: string
+    format: date-time
+    example: 2018-04-13T16:00:00Z
+    readOnly: true
+  completedDateTime:
+    description: Date when the case was completed or closed.
+    type: string
+    format: date-time
+    example: 2018-04-13T16:00:00Z
+    readOnly: true
+  content:
+    anyOf:
+      - $ref: './Customer.yaml'
+      - $ref: './Person.yaml'
+      - $ref: './PersonToCustomerRelation.yaml'
+      - $ref: './Mandate.yaml'
+      - $ref: './PowerOfAttorney.yaml'
+      - $ref: './Correspondence.yaml'
+      - $ref: './ModifyContent.yaml'
+      - $ref: './RemoveContent.yaml'
+      - $ref: './OtherContent.yaml'
+    description: |
+      Type-specific content of the case. The schema of the content is determined by the case `type`
+      (see `type` for the mapping). The variants are listed with `anyOf`
+      because the selecting attribute (`type`) is not part of the content itself; the receiving
+      party validates the content against the schema that belongs to the case type.
+  statusReasonList:
+    type: array
+    description:
+      List of reasons explaining the current status of the case, such as
+      errors or missing information.
+    items:
+      $ref: './StatusReason.yaml'
+    readOnly: true
+  outputList:
+    type: array
+    description:
+      Resources created or modified as a result of processing this case.
+      Populated by the bank as the case progresses.
+    readOnly: true
+    items:
+      $ref: './RelatedResource.yaml'

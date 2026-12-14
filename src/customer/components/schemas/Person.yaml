@@ -1,0 +1,6 @@
+type: object
+oneOf:
+  - $ref: 'NaturalPerson.yaml'
+  - $ref: 'LegalPerson.yaml'
+discriminator:
+  propertyName: type
